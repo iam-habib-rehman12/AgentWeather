@@ -1,0 +1,17 @@
+{
+  "coord": {"lon": 67.0011, "lat": 24.8607},
+  "weather": [{"id": 500, "main": "Rain", "description": "synthetic light rain", "icon": "10d"}],
+  "base": "stations",
+  "main": {"temp": 29.5, "feels_like": 30.2, "pressure": 1012, "humidity": 62},
+  "visibility": 10000,
+  "wind": {"speed": 4.2, "deg": 225, "gust": 5.4},
+  "rain": {"1h": 0.6},
+  "clouds": {"all": 35},
+  "dt": 1794812400,
+  "sys": {"country": "PK"},
+  "timezone": 18000,
+  "id": 1174872,
+  "name": "Karachi (synthetic fixture)",
+  "cod": 200
+}
+

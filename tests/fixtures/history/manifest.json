@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic_test_archive",
+  "format": "canonical_observations",
+  "city": "Karachi",
+  "description": "Artificial 72-hour scenario for archive and exact-horizon checks. Never use for real training or evaluation.",
+  "origin": "AgentWeather synthetic test generator; no station or provider observation",
+  "records_file": "records.jsonl",
+  "availability_policy": "recorded",
+  "aqi_standard": "US_EPA",
+  "units": {
+    "aqi": "US AQI",
+    "temperature_c": "°C",
+    "precipitation_mm": "mm",
+    "rain_probability": "fraction",
+    "humidity_pct": "%",
+    "uv_index": "index",
+    "wind_speed_mps": "m/s",
+    "wind_direction_deg": "degrees"
+  }
+}

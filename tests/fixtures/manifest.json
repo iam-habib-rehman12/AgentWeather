@@ -1,0 +1,5 @@
+{
+  "kind": "synthetic_test_fixtures",
+  "received_at": "2026-11-16T07:05:00Z",
+  "note": "Replay clock for format tests only. These files are not live observations or training data."
+}

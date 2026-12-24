@@ -1,0 +1,33 @@
+{
+  "status": "ok",
+  "data": {
+    "aqi": 156,
+    "idx": 100001,
+    "attributions": [
+      {"url": "https://aqicn.org/", "name": "Synthetic AQICN-format test attribution"}
+    ],
+    "city": {
+      "geo": [24.8607, 67.0011],
+      "name": "Karachi synthetic test station",
+      "url": "https://aqicn.org/"
+    },
+    "dominentpol": "pm25",
+    "iaqi": {
+      "pm25": {"v": 156},
+      "pm10": {"v": 85},
+      "no2": {"v": 12},
+      "co": {"v": 4},
+      "so2": {"v": 7},
+      "o3": {"v": 21},
+      "t": {"v": 29.0},
+      "h": {"v": 63},
+      "p": {"v": 1011}
+    },
+    "time": {
+      "s": "2026-11-16 12:00:00",
+      "tz": "+05:00",
+      "iso": "2026-11-16T12:00:00+05:00"
+    }
+  }
+}
+

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentweather"
+version = "0.1.0"
+description = "Modular weather and air-quality forecasting for Karachi"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "tzdata>=2024.2",
+    "requests>=2.32,<3",
+]
+
+[project.optional-dependencies]
+hopsworks = ["hopsworks[python]==5.2.3"]
+analytics = ["scikit-learn>=1.6,<2", "matplotlib>=3.9,<4", "joblib>=1.4,<2"]
+statistical = ["statsmodels>=0.14.4,<0.15", "scikit-learn>=1.6,<2", "matplotlib>=3.9,<4", "joblib>=1.4,<2"]
+training = ["torch>=2.5,<3", "statsmodels>=0.14.4,<0.15", "scikit-learn>=1.6,<2", "matplotlib>=3.9,<4", "joblib>=1.4,<2"]
+
+[project.scripts]
+agentweather = "agentweather.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
