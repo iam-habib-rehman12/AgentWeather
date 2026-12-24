@@ -1,23 +1,27 @@
 """Three-family orchestration and conservative incumbent replay safety."""
 
-from contextlib import ExitStack
+from contextlib import ExitStack, redirect_stdout
 from copy import deepcopy
 from datetime import datetime, timedelta
 from hashlib import sha256
+from io import StringIO
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from agentweather.analytics.demo import demo_snapshots
 from agentweather.analytics.evaluation import chronological_split, evaluate_baseline
+from agentweather.cli import main
 from agentweather.config import Settings
 from agentweather.metrics import Metric
 from agentweather.registry.backend import RegistryError
 from agentweather.registry.local import LocalRegistry
 from agentweather.registry.pipeline import build_model_promotion, incumbent_compatibility, rescore_incumbents
+from agentweather.registry.report import selection_report
 from agentweather.storage.schema import digest
 from agentweather.training.artifacts import publish_classical
 from agentweather.training.lstm_artifacts import publish_lstm
@@ -138,6 +142,41 @@ class ModelPromotionWorkflowTests(unittest.TestCase):
         report = Path(result["report_file"]).read_text(encoding="utf-8")
         self.assertIn("Synthetic demonstration", report)
         self.assertIn("promotion.json", report)
+        links = re.findall('href="([^"]+)"', report)
+        self.assertEqual({(audit_path.parent / href).resolve() for href in links},
+                         {audit_path, *(Path(candidate["artifact_dir"]) / "report.html" for candidate in result["candidates"])})
+        self.assertTrue(all((audit_path.parent / href).is_file() for href in links))
+        self.assertNotIn(str(self.root), report)
+        self.assertIn("Circular RMSE", report)
+        self.assertIn("Brier score", report)
+        audit["city"] = "Karachi <script>unsafe</script>"
+        self.assertNotIn("<script>", selection_report(audit))
+
+    def test_demo_cli_selects_only_fixture_models_and_redacts_output_paths(self):
+        secret = "demo-path-weather-key"
+        output = StringIO()
+        with patch.dict(os.environ, {"OPENWEATHER_API_KEY": secret}), redirect_stdout(output):
+            code = main(["train-demo", "--json", "--env-file", str(self.root / "empty.env"),
+                         "--registry-database", str(self.root / "registry.sqlite"),
+                         "--output-dir", str(self.root / secret)])
+        self.assertNotIn(secret, output.getvalue())
+        summary = json.loads(output.getvalue())
+        self.assertEqual(code, 0, summary)
+        self.assertEqual((summary["mode"], summary["registry_backend"]), ("fixtures", "local"))
+        self.assertFalse(summary["external_connections_tested"])
+        self.assertIsNone(self.registry.get_champion("Karachi", "live"))
+        self.assertIn("[REDACTED]", summary["report_file"])
+        audit = next((self.root / secret / "promotion" / "fixtures").glob("*/promotion.json"))
+        self.assertNotIn(secret, audit.read_text(encoding="utf-8"))
+
+    def test_stale_champion_revision_returns_a_retryable_failure_without_an_audit(self):
+        output = StringIO()
+        with patch("agentweather.registry.pipeline.build_model_promotion",
+                   side_effect=RegistryError("stale_revision", "Reread and compare again.")), redirect_stdout(output):
+            code = main(["train-demo", "--json", "--env-file", str(self.root / "empty.env"),
+                         "--registry-database", str(self.root / "registry.sqlite"), "--output-dir", str(self.root)])
+        self.assertEqual((code, json.loads(output.getvalue())["error_code"]), (1, "stale_revision"))
+        self.assertFalse((self.root / "promotion").exists())
 
     def test_identical_retry_reuses_models_and_does_not_advance_champion(self):
         first = self.build()
@@ -155,6 +194,7 @@ class ModelPromotionWorkflowTests(unittest.TestCase):
         self.assertEqual(result["champion_revision"], 0)
         self.assertIsNone(self.registry.get_champion("Karachi", "fixtures"))
         self.assertEqual(len(result["candidates"]), 3)
+        self.assertIn("insufficient pairs", Path(result["report_file"]).read_text(encoding="utf-8"))
 
     def test_fixture_inputs_cannot_be_trained_or_promoted_as_live(self):
         self.expect_error("dataset_mode_mismatch", self.build, mode="live")
