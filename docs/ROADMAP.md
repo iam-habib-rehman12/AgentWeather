@@ -1,7 +1,7 @@
 # AgentWeather module roadmap
 
 City: **Karachi**. Cadence: **one completed module per response**, followed by a
-checkpoint. Modules 1–8 are implemented and verified with synthetic fixtures,
+checkpoint. Modules 1–9 are implemented and verified with synthetic fixtures,
 simulated services and local persistence, with live checks pending credentials
 and an approved Hopsworks SDK runtime. The remaining
 completion checks define work for later responses.
@@ -16,8 +16,8 @@ completion checks define work for later responses.
 | 6 | EDA and naive baseline | Complete offline; real data pending | Measured/input/label EDA, circular wind and exact lag correlations; shared chronological split purged for horizon/late labels; causal daily baseline RMSE/MAE/R² with Brier/circular errors; HTML/JSON/plot artifacts; 295 total tests pass. Synthetic336-hour scores are format checks. |
 | 7 | Classical ML model | Complete offline; real data pending | Eight Random Forest outputs, train-only median/indicators, binary rain and circular wind; causal feature recomputation; full versus common-pair baseline scores; immutable models/report and verified reloads. 363 total tests pass; fixture scores establish no real performance. |
 | 8 | Statistical model | Complete offline; real data pending | Eight SARIMAX outputs on regular measured hourly training series; NaN gaps and frozen-parameter causal state replay; exact +24 forecasts; same split/common baseline pairs; diagnostics, immutable models and reloads. 401 total tests pass; fixture scores establish no real performance. |
-| 9 | LSTM and model promotion | Next | Train PyTorch LSTM without sequence leakage; compare all three families; Hopsworks registry saves artifacts/metadata and promotes only a validation improvement. |
-| 10 | Forecast Agent and LangGraph | Pending | Real shared-state LangGraph orchestration; load champion model and newest features; persist next-24h forecasts and graph state; log decisions and feature freshness. |
+| 9 | [LSTM and model promotion](modules/09-lstm-promotion.md) | Complete offline, live pending | PyTorch LSTM on causal windows, three-family validation against persistence and saved models, local registry round-trip and Hopsworks adapter tests. Seven synthetic outputs improved, with UV on persistence. All 520 tests pass. |
+| 10 | Forecast Agent and LangGraph | Next | Real shared-state LangGraph orchestration; load champion model and newest features; persist next-24h forecasts and graph state; log decisions and feature freshness. |
 | 11 | Alert and Weather Report agents | Pending | Fixed hazard rules across all six groups and three audiences; daily/new-alert news reports; optional Groq calls with deterministic fallbacks; prompt/response/latency/status and failures stored. |
 | 12 | Drift Agent and retraining | Pending | Detect data drift and matured prediction-error drift separately; persist scores, thresholds, sample counts and actions; request extra training with cooldown; team notification hookup is configurable. |
 | 13 | Streamlit dashboard and explanations | Pending | All forecast outputs, news report, alerts/activity, EDA, SHAP/LIME, drift and failed calls; useful empty/stale/error states. |

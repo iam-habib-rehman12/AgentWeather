@@ -4,15 +4,14 @@ An incremental weather and air-quality forecasting project for **Karachi, Pakist
 The final system will forecast the next 24 hours, run four LangGraph agents,
 persist features/models/logs in Hopsworks, and display results in Streamlit.
 
-**Current checkpoint: Module 8 implemented — Statistical model (SARIMAX).**
-Foundation, collection, features, archive backfill, targets, persistence and
-descriptive/baseline analysis, Random Forest and SARIMAX training are implemented and verified offline. Real Karachi
-EDA and model performance still require real observations. Live authentication, station coverage and
-the Hopsworks round-trip remain unverified because no API keys are configured.
-The installed Hopsworks SDK also encounters a Windows Application Control block
-on its native Kafka dependency; details are in the Module 5 checkpoint. Deep models,
-agents and deployment are later modules. Saved fixture models verify training;
-this checkpoint does not issue live weather forecasts.
+**Module 9 is complete offline.** The pipeline trains Random Forest, SARIMAX
+and PyTorch LSTM models, compares each with daily persistence, and saves the
+best qualifying model for each output. The local feature store and registry
+round-trip passed on synthetic data. All 520 tests pass.
+
+Real Karachi accuracy and live forecasts remain unverified. The Hopsworks
+integration still needs credentials and a runtime that supports the SDK's
+native dependencies. See the Module 5 checkpoint for the Windows issue.
 
 ## Work one module at a time
 
@@ -26,9 +25,10 @@ See [the module roadmap](docs/ROADMAP.md) and
 [the Module 5 checkpoint](docs/modules/05-feature-store.md) and
 [the Module 6 checkpoint](docs/modules/06-eda-baseline.md) and
 [the Module 7 checkpoint](docs/modules/07-classical-model.md) and
-[the Module 8 checkpoint](docs/modules/08-statistical-model.md).
+[the Module 8 checkpoint](docs/modules/08-statistical-model.md) and
+[the Module 9 checkpoint](docs/modules/09-lstm-promotion.md).
 
-**Next: Module 9 — LSTM and model promotion.**
+**Next module · Forecast Agent and LangGraph (Module 10).**
 
 ## Run the completed foundation
 
@@ -38,7 +38,7 @@ workspace; these commands also work for a fresh checkout.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e '.[statistical]'
+.\.venv\Scripts\python.exe -m pip install -e '.[training]'
 .\.venv\Scripts\python.exe -m agentweather doctor
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
@@ -308,8 +308,32 @@ reloads reproduce the saved validation predictions.
 
 `train-statistical` accepts the same complete feature-store dataset or paired
 snapshots as Module 7. See [Module 8 commands and protocol](docs/modules/08-statistical-model.md).
-**401 tests pass**, including 38 statistical-model checks. Real Karachi scores
-and model-registry promotion remain pending real data and later modules.
+The first eight modules passed 401 tests, including 38 statistical-model checks.
+
+## Run Module 9 · LSTM and model promotion
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e '.[training]'
+.\.venv\Scripts\python.exe -m agentweather train-lstm-demo --json
+.\.venv\Scripts\python.exe -m agentweather train-demo --json
+```
+
+The LSTM uses 24 consecutive feature hours ending at each origin. The synthetic
+demo yields 202 complete training sequences per output after the 23-hour warmup.
+The combined command evaluates all three families on the same 63 validation
+hours, registers their artifacts locally and writes a linked comparison report.
+Open the returned `report_file` or inspect `selection_file` for the predictions,
+checks and decisions behind each selection.
+
+On the synthetic demo, SARIMAX won AQI, temperature, rain probability and
+humidity. LSTM won precipitation amount. Random Forest won wind speed and
+direction together. Daily persistence retained UV with zero error. Repeating
+the comparison kept revision 1. Real Karachi accuracy remains unmeasured.
+
+Use `train-lstm` or `train-models` for complete stored datasets or linked
+snapshots. The feature store and model registry have separate backend options.
+See [the Module 9 checkpoint](docs/modules/09-lstm-promotion.md) for the
+comparison table, command examples and Hopsworks single-writer requirement.
 
 ## The six public metrics
 
@@ -346,7 +370,8 @@ src/agentweather/
   backfill/       Historical archives/API adapter, exact targets and idempotent artifacts
   storage/        Hopsworks adapter, local verifier, complete snapshots and ledger contracts
   analytics/      EDA, purged split, daily baseline and reproducible HTML/plot reports
-  training/       Random Forest/SARIMAX, causal replay, common scoring and saved models
+  training/       Random Forest, SARIMAX, PyTorch LSTM, shared scoring and saved models
+  registry/       Local and Hopsworks registries, model selection and comparison reports
 tests/
   test_foundation.py
   test_transport.py
@@ -372,6 +397,11 @@ tests/
   test_classical_pipeline.py
   test_sarimax_estimator.py
   test_statistical_pipeline.py
+  test_lstm_estimator.py
+  test_lstm_training.py
+  test_promotion_policy.py
+  test_model_registry.py
+  test_model_promotion_workflow.py
   fixtures/       Clearly labelled synthetic API response formats
 docs/
   ROADMAP.md
@@ -384,6 +414,7 @@ docs/
   modules/06-eda-baseline.md
   modules/07-classical-model.md
   modules/08-statistical-model.md
+  modules/09-lstm-promotion.md
 .env.example
 pyproject.toml
 ```
