@@ -8,8 +8,9 @@ verification remains pending credentials and an approved SDK runtime. Module 6
 adds measured EDA, a purged chronological split and causal daily persistence,
 with real data/performance checks still pending. Module 7 adds independently fitted
 Random Forest outputs and verified local model artifacts. Module 8 adds SARIMAX
-with causal rolling-origin state updates and the same evaluation protocol. Deep
-models, registry promotion and agents remain planned.
+with causal rolling-origin state updates and the same evaluation protocol.
+Module 9 adds a PyTorch LSTM, three-family validation and a versioned champion
+per city and mode. Agent execution begins in Module 10.
 
 ## Planned flow
 
@@ -17,7 +18,7 @@ models, registry promotion and agents remain planned.
 OpenWeather + AQICN / real historical archive
     -> raw records -> hourly fusion -> causal features and +24h targets
     -> Hopsworks Feature Store
-    -> baseline + Ridge/Random Forest + SARIMAX + PyTorch LSTM
+    -> baseline + Random Forest + SARIMAX + PyTorch LSTM
     -> validation-based champion in Hopsworks Model Registry
     -> LangGraph: Forecast -> Alert -> Weather Report -> Drift
     -> forecasts, shared state, decisions, call logs, failures, drift events
@@ -170,7 +171,7 @@ direction criteria. No per-output coverage difference creates an artificial
 improvement. Models, source/configuration/preprocessing metadata, predictions,
 provenance, split IDs and reports publish as immutable, checksummed artifacts
 separated by fixture/live mode. Trusted loading checks city, mode and runtime
-versions. Registry comparison/promotion arrives in Module 9. See
+versions. Module 9 compares registered candidates for promotion. See
 [Module 7](modules/07-classical-model.md).
 
 ## Implemented statistical training policy
@@ -196,6 +197,30 @@ common-pair scores use the same scorer as the classical family. Statistical
 models/reports have their own artifact tree; shared immutable publication and
 trusted loading check family, runtime, city, mode and fit metadata. See
 [Module 8](modules/08-statistical-model.md).
+
+## Sequence training and registry decisions
+
+For each LSTM output, the default sequence ends at the origin and starts 23
+hours earlier. A gap disqualifies that sequence. Only unique hours in eligible
+training sequences contribute to input medians, missingness indicators and
+scaling. The exact +24-hour measured label and its receipt must both precede
+validation. The saved weights and preprocessing stay fixed during evaluation.
+
+The registry stores each evaluated family with its fitted model, input schema,
+training configuration, source hashes, split, baseline, predictions and report.
+For each output, promotion uses the entire set of measured validation pairs
+eligible for daily persistence. Candidates must cover every pair and beat
+persistence and the previous model on that set. Previous models are loaded
+from the trusted registry and scored again on the current window after fit
+time and compatibility checks. An unavailable comparison retains the previous
+reference. With no previous winner, daily persistence remains the fallback.
+
+A champion revision maps the eight outputs to immutable models or persistence.
+Wind speed and direction move together. SQLite checks the expected revision in
+a write transaction. Hopsworks requires an externally serialized writer because
+its SDK cannot atomically compare and update revisions. A repeat with unchanged
+references creates no new revision. See [Module 9](modules/09-lstm-promotion.md)
+for the scoring rules, registry interface and synthetic verification results.
 
 ## Agents and persistence
 
@@ -247,7 +272,8 @@ uses configuration/schema dependencies and requests; Module 5 adds an optional
 Hopsworks SDK extra and Module 6 adds Scikit-learn/Matplotlib for scoring and
 reports; Module 7 explicitly adds Joblib model serialization to that extra.
 Module 8 adds optional statsmodels and its recorded numerical runtime dependencies.
-Deep-learning/dashboard dependencies arrive in later modules.
+Module 9 adds PyTorch to the optional training extra. Dashboard dependencies
+arrive in a later module.
 The local persistence backend verifies storage contracts; real Hopsworks access
 still requires credentials and an approved runtime. Synthetic outputs remain
 separate from live data and cannot establish real model performance.
